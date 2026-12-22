@@ -1,4 +1,4 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.sardorcloud.menupos'; compileSdk 35
  signingConfigs { debug { if (System.getenv('MENU_POS_KEYSTORE')) { storeFile file(System.getenv('MENU_POS_KEYSTORE')); storePassword System.getenv('MENU_POS_STORE_PASSWORD'); keyAlias 'menupos'; keyPassword System.getenv('MENU_POS_STORE_PASSWORD') } } }
- defaultConfig { applicationId 'com.sardorcloud.menupos'; minSdk 23; targetSdk 35; versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '22').toInteger() + 100; versionName '1.1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '22') } }
+ defaultConfig { applicationId 'com.sardorcloud.menupos'; minSdk 23; targetSdk 35; versionCode = ((System.getenv('GITHUB_RUN_NUMBER') ?: '22').toInteger() + 100); versionName = ('1.1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '22')) } }
