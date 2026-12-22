@@ -7,6 +7,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.drawscope.Stroke
+
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -17,22 +25,24 @@ fun ExpressiveMenu(entries:List<MenuEntry>,onSave:(MenuEntry)->Unit,onDelete:(St
  var query by remember { mutableStateOf("") }
  var editing by remember { mutableStateOf<MenuEntry?>(null) }
  var deleting by remember { mutableStateOf<MenuEntry?>(null) }
- Scaffold(floatingActionButton={ExtendedFloatingActionButton(onClick={editing=MenuEntry("","","",0)},text={Text("Добавить блюдо")},icon={Text("+",fontSize=26.sp)})}){padding->
- Column(Modifier.fillMaxSize().padding(padding).padding(16.dp)){
- TextButton(onClick=onBack){Text("Назад")}
- Text("Управление меню",fontSize=30.sp)
- OutlinedTextField(query,{query=it},label={Text("Поиск")},modifier=Modifier.fillMaxWidth(),singleLine=true,shape=RoundedCornerShape(24.dp))
- LazyColumn(verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(top=12.dp,bottom=88.dp)){
+ Column(Modifier.fillMaxSize().padding(horizontal=16.dp),verticalArrangement=Arrangement.spacedBy(12.dp)){
+ Row(Modifier.fillMaxWidth().padding(top=12.dp),verticalAlignment=Alignment.CenterVertically){
+ Column(Modifier.weight(1f)){Text("КАТАЛОГ",fontSize=12.sp,color=MaterialTheme.colorScheme.primary,fontWeight=FontWeight.Bold);Text("Меню",fontSize=30.sp,fontWeight=FontWeight.Bold);Text("${entries.size} позиций",color=MaterialTheme.colorScheme.onSurfaceVariant)}
+ Button(onClick={editing=MenuEntry("","","",0)},shape=RoundedCornerShape(16.dp),modifier=Modifier.height(52.dp)){Text("+  Добавить")}
+ }
+ OutlinedTextField(query,{query=it},placeholder={Text("Найти блюдо")},modifier=Modifier.fillMaxWidth(),singleLine=true,shape=RoundedCornerShape(16.dp))
+ LazyColumn(modifier=Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp),contentPadding=PaddingValues(bottom=16.dp)){
  items(entries.filter{it.name.contains(query,true)},key={it.id}){entry->
- Card(shape=RoundedCornerShape(24.dp)){
- Column(Modifier.fillMaxWidth().padding(16.dp)){
- Text(entry.name,fontSize=22.sp)
- Text(entry.category+" · "+entry.price+" сум")
- Row{
- FilledTonalButton(onClick={editing=entry}){Text("Изменить")}
- TextButton(onClick={deleting=entry}){Text("Удалить",color=MaterialTheme.colorScheme.error)}
+ OutlinedCard(shape=RoundedCornerShape(18.dp),colors=CardDefaults.outlinedCardColors(containerColor=Color.White)){
+ Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically){
+ Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(4.dp)){
+ Text(entry.category,fontSize=12.sp,color=MaterialTheme.colorScheme.onSurfaceVariant)
+ Text(entry.name,fontSize=17.sp,fontWeight=FontWeight.SemiBold)
+ Text(if(entry.price>0) "%,d".format(entry.price).replace(',',' ')+" сум" else "Укажите цену",fontSize=16.sp,fontWeight=FontWeight.Bold,color=MaterialTheme.colorScheme.primary)
  }
- }
+ FilledTonalIconButton(onClick={editing=entry},modifier=Modifier.size(44.dp)){MenuActionIcon(false)}
+ Spacer(Modifier.width(4.dp))
+ OutlinedIconButton(onClick={deleting=entry},modifier=Modifier.size(44.dp)){MenuActionIcon(true)}
  }
  }
  }
@@ -54,4 +64,13 @@ fun ExpressiveMenu(entries:List<MenuEntry>,onSave:(MenuEntry)->Unit,onDelete:(St
  }
  }
  deleting?.let{entry->AlertDialog(onDismissRequest={deleting=null},title={Text("Удалить блюдо?")},text={Text(entry.name)},confirmButton={Button(onClick={onDelete(entry.id);deleting=null}){Text("Удалить")}},dismissButton={TextButton(onClick={deleting=null}){Text("Отмена")}})}
+}
+
+@Composable private fun MenuActionIcon(delete:Boolean){
+ val color=if(delete)MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+ Canvas(Modifier.size(22.dp)){
+ val w=size.width;val h=size.height;val stroke=w*.08f
+ if(delete){drawLine(color,Offset(w*.15f,h*.23f),Offset(w*.85f,h*.23f),stroke);drawLine(color,Offset(w*.37f,h*.10f),Offset(w*.63f,h*.10f),stroke);drawRoundRect(color,Offset(w*.25f,h*.30f),Size(w*.50f,h*.60f),androidx.compose.ui.geometry.CornerRadius(w*.06f),style=Stroke(stroke));for(x in listOf(.42f,.58f))drawLine(color,Offset(w*x,h*.42f),Offset(w*x,h*.76f),stroke)}
+ else{drawLine(color,Offset(w*.22f,h*.78f),Offset(w*.78f,h*.22f),w*.18f);drawLine(color,Offset(w*.12f,h*.88f),Offset(w*.35f,h*.82f),stroke);drawLine(color,Offset(w*.12f,h*.88f),Offset(w*.18f,h*.65f),stroke)}
+ }
 }
