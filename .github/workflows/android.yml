@@ -47,7 +47,20 @@ jobs:
               time.sleep(2)
           (out/'credits.json').write_text(json.dumps(credits,ensure_ascii=False,indent=2))
           PY
-      - run: gradle assembleDebug --stacktrace
+      - name: Build APK with persistent signing
+        env:
+          KEYSTORE_B64: ${{ secrets.MENU_POS_KEYSTORE_B64 }}
+          MENU_POS_STORE_PASSWORD: ${{ secrets.MENU_POS_STORE_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$MENU_POS_STORE_PASSWORD" ]; then
+            export MENU_POS_KEYSTORE="$RUNNER_TEMP/menupos.jks"
+            printf '%s' "$KEYSTORE_B64" | base64 --decode > "$MENU_POS_KEYSTORE"
+            chmod 600 "$MENU_POS_KEYSTORE"
+            trap 'rm -f "$MENU_POS_KEYSTORE"' EXIT
+          else
+            echo "::warning::Persistent signing secrets missing; debug APK cannot reliably update previous installations."
+          fi
+          gradle assembleDebug --stacktrace
       - name: Verify APK package
         run: |
           APK=app/build/outputs/apk/debug/app-debug.apk
