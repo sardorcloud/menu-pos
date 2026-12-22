@@ -1,6 +1,6 @@
 package com.sardorcloud.menupos;
 import android.app.*;import android.os.*;import android.content.*;import android.graphics.Color;import android.graphics.Typeface;import android.graphics.drawable.GradientDrawable;import android.view.*;import android.widget.*;import android.text.*;import org.json.*;import java.util.*;import java.text.*;
-public class MainActivity extends Activity {
+public class MainActivity extends androidx.activity.ComponentActivity {
 JSONArray menu=new JSONArray(), sales=new JSONArray(); LinkedHashMap<String,Integer> basket=new LinkedHashMap<>(); TextView basketLabel; int activeTable=1; long[] opened=new long[13]; HashMap<Integer,LinkedHashMap<String,Integer>> tableOrders=new HashMap<>(); android.content.SharedPreferences prefs; LinearLayout root,body; TextView total; String category="Все",query=""; int green=0xff146b50, ink=0xff172b25; 
 String today(){return new SimpleDateFormat("yyyy-MM-dd",Locale.US).format(new Date());}
 String money(long n){return String.format(Locale.US,"%,d",n).replace(',',' ')+" сум";}
