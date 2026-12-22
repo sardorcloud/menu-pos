@@ -1,4 +1,7 @@
-plugins { id 'com.android.application' }
+plugins { id 'com.android.application'; id 'org.jetbrains.kotlin.android'; id 'org.jetbrains.kotlin.plugin.compose' }
 android { namespace 'com.sardorcloud.menupos'; compileSdk 35
  signingConfigs { debug { if (System.getenv('MENU_POS_KEYSTORE')) { storeFile file(System.getenv('MENU_POS_KEYSTORE')); storePassword System.getenv('MENU_POS_STORE_PASSWORD'); keyAlias 'menupos'; keyPassword System.getenv('MENU_POS_STORE_PASSWORD') } } }
  defaultConfig { applicationId 'com.sardorcloud.menupos'; minSdk 23; targetSdk 35; versionCode = ((System.getenv('GITHUB_RUN_NUMBER') ?: '22').toInteger() + 100); versionName = ('1.1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '22')) } }
+
+android { buildFeatures { compose true }; compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }; kotlinOptions { jvmTarget = '17' } }
+dependencies { implementation platform('androidx.compose:compose-bom:2025.05.01'); implementation 'androidx.activity:activity-compose:1.10.1'; implementation 'androidx.compose.material3:material3'; implementation 'androidx.compose.animation:animation' }
