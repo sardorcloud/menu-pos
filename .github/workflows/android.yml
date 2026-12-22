@@ -48,6 +48,17 @@ jobs:
           (out/'credits.json').write_text(json.dumps(credits,ensure_ascii=False,indent=2))
           PY
       - run: gradle assembleDebug --stacktrace
+      - name: Verify APK package
+        run: |
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
+          python - <<'PY'
+          import zipfile
+          with zipfile.ZipFile('app/build/outputs/apk/debug/app-debug.apk') as z:
+              assert z.testzip() is None
+              for name in ['AndroidManifest.xml','classes.dex','assets/food/plov.jpg','assets/food/lagman.jpg','assets/food/pepperoni.jpg','assets/food/credits.json']:
+                  assert name in z.namelist(), name
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: Menu-POS-APK
