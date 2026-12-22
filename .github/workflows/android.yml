@@ -15,6 +15,38 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - run: python -m pip install Pillow
+      - name: Fetch openly licensed dish photos
+        run: |
+          python - <<'PY'
+          import urllib.request, urllib.parse, json, pathlib, time
+          from PIL import Image
+          from io import BytesIO
+          out=pathlib.Path('app/src/main/assets/food')
+          out.mkdir(parents=True,exist_ok=True)
+          def fetch(url):
+              req=urllib.request.Request(url,headers={'User-Agent':'MenuPOS/1.0 (https://github.com/sardorcloud/menu-pos)'})
+              with urllib.request.urlopen(req,timeout=45) as r: return r.read()
+          credits=[]
+          for key,query in [('plov','Uzbek plov'),('lagman','Uzbek lagman noodles'),('pepperoni','pepperoni pizza')]:
+              params={'action':'query','generator':'search','gsrsearch':query+' filetype:bitmap','gsrnamespace':6,'gsrlimit':12,'prop':'imageinfo','iiprop':'url|extmetadata','iiurlwidth':640,'format':'json'}
+              pages=json.loads(fetch('https://commons.wikimedia.org/w/api.php?'+urllib.parse.urlencode(params))).get('query',{}).get('pages',{})
+              for p in sorted(pages.values(),key=lambda p:p.get('index',999)):
+                  info=p.get('imageinfo',[{}])[0]
+                  meta=info.get('extmetadata',{})
+                  license=meta.get('LicenseShortName',{}).get('value','')
+                  if not license.startswith(('CC BY','CC0','Public domain')): continue
+                  try:
+                      im=Image.open(BytesIO(fetch(info.get('thumburl') or info['url']))).convert('RGB')
+                      im.thumbnail((640,640))
+                      im.save(out/(key+'.jpg'),quality=85)
+                      credits.append({'dish':key,'title':p['title'],'source':info.get('descriptionurl'),'license':license,'author':meta.get('Artist',{}).get('value',''),'license_url':meta.get('LicenseUrl',{}).get('value','')})
+                      break
+                  except Exception as e: print(e)
+              if not (out/(key+'.jpg')).exists(): raise RuntimeError('Missing photo: '+key)
+              time.sleep(2)
+          (out/'credits.json').write_text(json.dumps(credits,ensure_ascii=False,indent=2))
+          PY
       - run: gradle assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
